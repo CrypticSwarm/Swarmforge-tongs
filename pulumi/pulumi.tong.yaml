@@ -1,0 +1,18 @@
+# Example definition; not auto-discovered. To enable it:
+#   1. make image TONG=pulumi   # or pull crypticswarm/pulumi-tong by digest (see README)
+#   2. cp pulumi/pulumi.tong.yaml ~/.swarmforge/tongs/pulumi.yaml
+#   3. edit the copy's ${secret:...} PLACEHOLDER: REPLACE-ME will not resolve, and op is a provider from ~/.swarmforge/secret-providers.yaml
+description: The Pulumi CLI, seeing only the checkout and its own credentials.
+lifecycle: run
+image: swarmforge-tong-pulumi:latest
+entrypoint: [pulumi]
+# Files written to the checkout are yours, not root's.
+user: host
+env:
+  # Pulumi Cloud access token. Add your cloud provider's credentials the same way.
+  PULUMI_ACCESS_TOKEN: ${secret:op:op://REPLACE-ME/pulumi-tong/access-token}
+mounts:
+  # rw: stack config and `pulumi install` write to the checkout.
+  - workspace:rw
+  # Plugins only, so downloads persist but credentials.json in /pulumi-home dies with the container.
+  - volume:plugins:/pulumi-home/plugins

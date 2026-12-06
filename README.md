@@ -22,6 +22,7 @@ are documented [upstream][sf-tongs].
 | [`asana`](asana/) | built | Asana token; no mounts | `mcp` |
 | [`git-signing`](git-signing/) | built | commit signing key; workspace `rw` | `mcp` |
 | [`github`](github/) | built | GitHub token; workspace `rw` | `mcp` |
+| [`pulumi`](pulumi/) | built | Pulumi access token; workspace `rw` | none (`run` tong) |
 
 Each top-level directory is one self-contained tong with its own build, tests, and
 `Dockerfile`.
