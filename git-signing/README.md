@@ -63,7 +63,10 @@ The reason is in the container log.
 
 - `GIT_SIGNING_KEY` is unset, or does not hold exactly one key.
 - The key is revoked, expired, disabled, or cannot sign.
-- The workspace is not mounted, or is not a git repository.
+- The workspace is not mounted.
+
+A workspace that is not a git work tree gets a tong with no verbs.
+Making it one later needs a new session.
 
 ## Grants it requests, and why
 

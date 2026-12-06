@@ -6,6 +6,8 @@ import type { AddressInfo } from "node:net";
 import { after, before, describe, test } from "node:test";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { createApp } from "../src/app.js";
+import { Repo } from "../src/repo.js";
+import { FakeGit } from "./fake-git.js";
 
 const REASON = "/workspace was not a git work tree";
 
@@ -51,5 +53,13 @@ describe("with no repository", () => {
   test("refuses a call to a verb it would otherwise have", async () => {
     const client = await connect("auto");
     await assert.rejects(client.callTool({ name: "sign_commits", arguments: {} }), /Tool sign_commits not found/);
+  });
+});
+
+describe("Repo.isRepo", () => {
+  test("is true in a work tree and false outside one", async () => {
+    const isRepo = (git: FakeGit) => new Repo(git.run, "/workspace", async () => false).isRepo();
+    assert.equal(await isRepo(new FakeGit()), true);
+    assert.equal(await isRepo(new FakeGit({ isRepo: false })), false);
   });
 });
