@@ -10,7 +10,8 @@ Standalone tongs for [Swarmforge](https://github.com/CrypticSwarm/Swarmforge). A
 **tong** is a Swarmforge-managed sidecar container started alongside the anvil
 (the harness container the agent runs in), holding something the agent must not
 touch, usually credentials, and exposing an MCP server the agent calls over
-the session network.
+the session network. A `lifecycle: run` tong is instead a one-off tool the user
+starts with `swarmforge run`; no anvil reaches it and it serves no MCP.
 
 Each top-level directory is one tong. The root holds only documentation and a
 `Makefile` that recurses into tong directories.
@@ -91,9 +92,9 @@ to resolve.
    recurses into these by name. A target that does not apply is a no-op, not an
    error.
 4. Add a `Dockerfile`, tagged `swarmforge-tong-<tong-name>:latest` by `image`.
-5. Add a `README.md` covering: what the tong holds, the MCP verbs it exposes,
-   every grant it requests and why, and the copy-into-a-layer command to enable
-   it.
+5. Add a `README.md` covering: what the tong holds, the MCP verbs it exposes
+   (for a `run` tong, how to run it), every grant it requests and why, and the
+   copy-into-a-layer command to enable it.
 6. Add a row to the tong table in the root `README.md`.
 7. Add `.github/workflows/<tong-name>.yml` — see CI below.
 8. Optionally publish it: a `publish` target in the `Makefile` and a `publish`
@@ -101,7 +102,8 @@ to resolve.
 
 ## Tong definitions
 
-`lifecycle`, `image`, and `interface` are required; unknown keys are tolerated.
+`lifecycle`, `image`, and `interface` are required, except that a `run` tong may
+omit `interface`; unknown keys are tolerated.
 Prefer `lifecycle: session` for anything credential-holding — a `shared` tong
 survives across sessions and may not mount the workspace.
 

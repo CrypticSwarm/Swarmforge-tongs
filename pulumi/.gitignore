@@ -1,0 +1,4 @@
+# Never commit token material.
+.env
+.env.*
+*.token
