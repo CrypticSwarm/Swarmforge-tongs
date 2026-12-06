@@ -12,7 +12,7 @@ build test clean:
 # Needs docker. Runs as a non-root uid over a fresh plugins volume, as `user: host` and the definition do.
 test-e2e: image
 	docker run --rm --user "$$(id -u):$$(id -g)" --mount type=volume,target=/pulumi-home/plugins $(IMG) \
-		sh -euc 'pulumi version; pulumi login --local; touch /pulumi-home/plugins/probe; pulumi plugin ls'
+		sh -euc 'pulumi version; pulumi login file:///tmp; touch /pulumi-home/plugins/probe; pulumi plugin ls'
 
 image:
 	docker build -t $(IMG) .
