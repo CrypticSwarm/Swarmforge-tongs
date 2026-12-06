@@ -3,6 +3,7 @@ import { realRun } from "./exec.js";
 import { importSigningKey } from "./gpg.js";
 import { Repo } from "./repo.js";
 import { createApp } from "./app.js";
+import type { Context, Idle } from "./server.js";
 
 const port = Number(process.env.PORT ?? 8080);
 const workspace = process.env.GIT_SIGNING_WORKSPACE ?? "/workspace";
@@ -30,24 +31,27 @@ const exists = (path: string) =>
 
 const repo = new Repo(realRun, workspace, exists);
 
-const key = await (async () => {
+const [key, inRepo] = await (async () => {
   try {
-    const imported = await importSigningKey(realRun, armoredKey);
-    await repo.assertIsRepo();
-    return imported;
+    return [await importSigningKey(realRun, armoredKey), await repo.isRepo()] as const;
   } catch (err) {
     console.error(`git-signing: ${(err as Error).message}`);
     process.exit(1);
   }
 })();
 
-const httpServer = createApp({ repo, run: realRun, key, passphrase }).listen(port, (err?: Error) => {
+const context: Context | Idle = inRepo
+  ? { repo, run: realRun, key, passphrase }
+  : { idle: `${workspace} was not a git work tree` };
+const serves = "idle" in context ? `no verbs: ${context.idle}` : `workspace ${workspace}`;
+
+const httpServer = createApp(context).listen(port, (err?: Error) => {
   if (err) {
     console.error(`git-signing: cannot listen on :${port}: ${err.message}`);
     process.exit(1);
   }
   console.log(
-    `git-signing listening on :${port} (key ${key.fingerprint}, workspace ${workspace}, ` +
+    `git-signing listening on :${port} (key ${key.fingerprint}, ${serves}, ` +
       `${passphrase === undefined ? "no passphrase" : "passphrase supplied"})`,
   );
 });

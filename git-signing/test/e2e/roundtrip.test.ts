@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { after, before, describe, test } from "node:test";
 import { mkdir, mkdtemp, rm, writeFile, access } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { realRun, runOrThrow } from "../../src/exec.js";
 import { importSigningKey, type SigningKey } from "../../src/gpg.js";
 import { Repo } from "../../src/repo.js";
@@ -191,5 +191,15 @@ describe("signing a real repository", () => {
     const status = await inspect(repo(), key);
     assert.match(status.blockers.join("\n"), /other@example\.invalid is not a user ID/);
     await assert.rejects(() => signCommits(repo(), runWithGnupg, key, undefined), /cannot sign/);
+  });
+});
+
+describe("a workspace that is not a work tree", () => {
+  test("a directory holding repositories is not one", async () => {
+    // Like a `swarmforge clone` root: a bare repository and a checkout, but no work tree of its own.
+    const env = { ...process.env, GIT_CEILING_DIRECTORIES: dirname(root) };
+    const run = (command: string, args: readonly string[]) => realRun(command, args, { env });
+    assert.equal(await new Repo(run, root, exists).isRepo(), false);
+    assert.equal(await repo().isRepo(), true);
   });
 });

@@ -14,6 +14,7 @@ export type FakeGitOptions = {
   upstream?: string | null;
   /** Excluded from `rev-list --not --remotes=origin`. */
   published?: Set<string>;
+  isRepo?: boolean;
 };
 
 export class FakeGit {
@@ -28,6 +29,7 @@ export class FakeGit {
   inProgress: string | null;
   upstream: string | null;
   published: Set<string>;
+  isRepo: boolean;
   gpgFails = false;
 
   constructor(options: FakeGitOptions = {}) {
@@ -36,6 +38,7 @@ export class FakeGit {
     this.inProgress = options.inProgress ?? null;
     this.upstream = options.upstream === undefined ? "origin/feature" : options.upstream;
     this.published = options.published ?? new Set();
+    this.isRepo = options.isRepo ?? true;
   }
 
   addCommit(raw: Buffer): string {
@@ -107,7 +110,7 @@ export class FakeGit {
 
     switch (verb) {
       case "rev-parse":
-        if (rest[0] === "--is-inside-work-tree") return this.ok("true\n");
+        if (rest[0] === "--is-inside-work-tree") return this.isRepo ? this.ok("true\n") : this.fail("not a work tree");
         if (rest[0] === "HEAD") return this.ok(`${this.head}\n`);
         if (rest[0] === "--git-path") return this.ok(`.git/${rest[1]}\n`);
         if (rest.includes("@{upstream}")) {
