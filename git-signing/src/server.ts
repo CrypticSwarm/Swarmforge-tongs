@@ -81,6 +81,21 @@ const NO_ARGUMENTS = z.strictObject({});
 /** Bounds the pre-validation walk of `arguments`; 1 is the SDK's minimum. Raise it for a verb with parameters. */
 export const MAX_TOOL_INPUT_ELEMENTS = 1;
 
+/** Why the workspace has nothing to sign. */
+export type Idle = { idle: string };
+
+/** No verbs, but still up, so the launcher's health check passes. */
+export function buildIdleServer(reason: string): McpServer {
+  return new McpServer(
+    { name: "git-signing", version: "0.1.0" },
+    {
+      instructions: `No verbs: at startup, ${reason}. Start a new session in a git repository to use this tong.`,
+      // So tools/list returns [] rather than an error.
+      capabilities: { tools: { listChanged: false } },
+    },
+  );
+}
+
 export function buildServer(context: Context): McpServer {
   const server = new McpServer(
     { name: "git-signing", version: "0.1.0" },
