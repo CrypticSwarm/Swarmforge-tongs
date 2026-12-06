@@ -2,10 +2,13 @@
 
 Standalone [Swarmforge](https://github.com/CrypticSwarm/Swarmforge) tongs.
 
-A **tong** is a sidecar container Swarmforge starts alongside the anvil, the
-container the agent works in. It holds something the agent must not touch,
-usually a credential, and exposes an MCP server the agent calls over the session
-network.
+A **tong** is a container Swarmforge runs to hold something that should not sit
+where it is used, usually a credential. It comes in two kinds:
+
+- **Sidecar:** Swarmforge starts it alongside the anvil, the container the agent
+  works in. It exposes an MCP server the agent calls over the session network.
+- **`run` tong:** a one-off tool you start by hand with `swarmforge run`. No
+  anvil starts or reaches it, and it serves no MCP.
 
 The tong definition schema, discovery layers, secret providers, and approval gate
 are documented [upstream][sf-tongs].
@@ -60,7 +63,13 @@ cp <tong-name>/<tong-name>.tong.yaml ~/.swarmforge/tongs/<tong-name>.yaml
 - The user layer (`~/.swarmforge/tongs/`) skips the approval gate; a
   workspace-sourced copy prompts on first run.
 
-Then start the anvil as usual.
+Then start the anvil as usual. A `run` tong is never started with the anvil; run
+it from inside the checkout instead, and the arguments after its name go to the
+tool:
+
+```sh
+swarmforge run <tong-name> [args...]
+```
 
 ## Contributing
 
