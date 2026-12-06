@@ -1,0 +1,60 @@
+name: pulumi
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - pulumi/**
+      - .github/workflows/pulumi.yml
+  pull_request:
+    paths:
+      - pulumi/**
+      - .github/workflows/pulumi.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pulumi-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-e2e:
+    # Relies on the docker preinstalled on ubuntu-latest.
+    name: make test-e2e
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - run: make -C pulumi test-e2e
+
+  publish:
+    name: publish to Docker Hub
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: test-e2e
+    runs-on: ubuntu-latest
+    # Holds the Docker Hub credentials; its deployment branches are restricted to master.
+    environment: docker-hub
+    env:
+      REPO: crypticswarm/pulumi-tong
+    steps:
+      # No git push here, so keep the job token out of .git/config.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Both stages of the arm64 image are built under emulation on the amd64 runner.
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - run: make -C pulumi publish REPO="$REPO" TAGS="latest sha-${GITHUB_SHA::12}"
+
+      - name: Record the digest
+        run: |
+          digest=$(docker buildx imagetools inspect "$REPO:sha-${GITHUB_SHA::12}" --format '{{.Manifest.Digest}}')
+          echo "Published \`$REPO@$digest\`" >> "$GITHUB_STEP_SUMMARY"
