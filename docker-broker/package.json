@@ -1,5 +1,5 @@
 {
-  "name": "swarmforge-docker-broker",
+  "name": "swarmforge-tong-docker-broker",
   "version": "0.1.0",
   "private": true,
   "type": "module",

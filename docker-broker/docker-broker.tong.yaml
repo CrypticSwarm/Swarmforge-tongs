@@ -1,0 +1,16 @@
+# Example definition; not auto-discovered. To enable it:
+#   1. make image TONG=docker-broker   # or pull crypticswarm/docker-broker-tong by digest (see README)
+#   2. cp docker-broker/docker-broker.tong.yaml ~/.swarmforge/tongs/docker-broker.yaml
+description: Spawns narrow docker-task workers on demand so the anvil never holds the docker socket itself.
+lifecycle: session
+image: swarmforge-tong-docker-broker:latest
+interface:
+  kind: mcp
+  transport: http
+  port: 8080
+  name: docker-broker
+mounts:
+  # Starts each verb's worker container through the host docker daemon.
+  - docker-socket
+readiness:
+  mode: tcp
