@@ -1,0 +1,13 @@
+# Example definition; not auto-discovered. To enable it:
+#   1. make image TONG=gh   # or pull crypticswarm/gh-tong by digest (see README)
+#   2. cp gh/gh.tong.yaml ~/.swarmforge/tongs/gh.yaml
+#   3. edit the copy's ${secret:...} PLACEHOLDER: REPLACE-ME will not resolve, and op is a provider from ~/.swarmforge/secret-providers.yaml
+description: The GitHub CLI, seeing only the checkout and its own token.
+lifecycle: run
+image: swarmforge-tong-gh:latest
+entrypoint: [gh]
+user: host
+env:
+  GH_TOKEN: ${secret:op:op://REPLACE-ME/gh-tong/token}
+mounts:
+  - workspace:rw   # pr checkout and repo clone write to the checkout

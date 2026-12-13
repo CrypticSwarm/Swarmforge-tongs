@@ -20,6 +20,7 @@ are documented [upstream][sf-tongs].
 | Tong | Status | Holds | Interface |
 | --- | --- | --- | --- |
 | [`asana`](asana/) | built | Asana token; no mounts | `mcp` |
+| [`gh`](gh/) | built | GitHub token; workspace `rw` | none (`run` tong) |
 | [`git-signing`](git-signing/) | built | commit signing key; workspace `rw` | `mcp` |
 | [`github`](github/) | built | GitHub token; workspace `rw` | `mcp` |
 | [`pulumi`](pulumi/) | built | Pulumi access token; workspace `rw` | none (`run` tong) |
