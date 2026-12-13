@@ -58,3 +58,12 @@ updates:
       asana-npm:
         patterns: ["*"]
         update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /docker-broker
+    schedule:
+      interval: weekly
+    groups:
+      docker-broker-npm:
+        patterns: ["*"]
+        update-types: [minor, patch]
