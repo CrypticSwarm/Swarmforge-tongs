@@ -1,74 +1,153 @@
 # One `docker` and one `npm` entry per tong, scoped to its directory, so a lifted-out tong takes its entry along.
+# Every entry: version updates wait out a 14-day cooldown and skip majors; security updates are grouped per entry.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
-    # Majors stay out of the group: they can change an action's inputs.
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       actions:
         patterns: ["*"]
-        update-types: [minor, patch]
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: docker
     directory: /github
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      github-docker-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: docker
     directory: /git-signing
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      git-signing-docker-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: docker
     directory: /asana
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      asana-docker-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: docker
     directory: /pulumi
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      pulumi-docker-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: docker
     directory: /docker-broker
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      docker-broker-docker-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
-  # Majors stay out of the group: they can change an API the tong uses.
   - package-ecosystem: npm
     directory: /github
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       github-npm:
         patterns: ["*"]
-        update-types: [minor, patch]
+      github-npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: npm
     directory: /git-signing
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       git-signing-npm:
         patterns: ["*"]
-        update-types: [minor, patch]
+      git-signing-npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: npm
     directory: /asana
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       asana-npm:
         patterns: ["*"]
-        update-types: [minor, patch]
+      asana-npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: npm
     directory: /docker-broker
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       docker-broker-npm:
         patterns: ["*"]
-        update-types: [minor, patch]
+      docker-broker-npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
