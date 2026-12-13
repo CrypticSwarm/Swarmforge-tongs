@@ -3,7 +3,7 @@ SHELL := /bin/bash
 
 IMG ?= swarmforge-tong-docker-broker:latest
 
-.PHONY: build test test-e2e image clean
+.PHONY: build test test-e2e image publish clean
 
 # The touch stops make re-running this on every target.
 node_modules: package.json
@@ -23,6 +23,17 @@ test-e2e: node_modules
 
 image:
 	docker build -t $(IMG) .
+
+# Needs `docker login` and a multi-platform buildx builder.
+# REPO from the environment is refused, so a stray export cannot redirect a bare `make publish`.
+TAGS ?= latest
+PLATFORMS ?= linux/amd64,linux/arm64
+
+publish:
+	@if [ "$(origin REPO)" != "command line" ] || [ -z "$(REPO)" ]; then \
+		echo "publish: pass REPO=<namespace>/<repository> on the command line" >&2; exit 1; \
+	fi
+	docker buildx build --platform $(PLATFORMS) $(foreach t,$(TAGS),--tag $(REPO):$(t)) --push .
 
 clean:
 	rm -rf dist node_modules
