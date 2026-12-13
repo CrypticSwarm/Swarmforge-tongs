@@ -75,6 +75,20 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: docker
+    directory: /docker-broker
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      docker-broker-docker-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: docker
     directory: /gh
     schedule:
       interval: weekly
@@ -133,5 +147,21 @@ updates:
       asana-npm:
         patterns: ["*"]
       asana-npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /docker-broker
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      docker-broker-npm:
+        patterns: ["*"]
+      docker-broker-npm-security:
         applies-to: security-updates
         patterns: ["*"]
