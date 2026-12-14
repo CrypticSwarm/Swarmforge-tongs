@@ -88,6 +88,20 @@ updates:
         applies-to: security-updates
         patterns: ["*"]
 
+  - package-ecosystem: docker
+    directory: /gh
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      gh-docker-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
   - package-ecosystem: npm
     directory: /github
     schedule:
