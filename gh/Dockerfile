@@ -1,5 +1,5 @@
 # Keep both FROM digests identical.
-FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS gh
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS gh
 # Dependabot does not track these: bump all three from the release's gh_<version>_checksums.txt.
 ARG GH_VERSION=2.107.0
 ARG GH_SHA256_AMD64=3ff57ee1d323cf8ccb836f8fa4e59b9490aec0ebf596478e90f2ddd796bbb270
@@ -17,7 +17,7 @@ RUN set -eu; \
     tar -xozf /tmp/gh.tgz -C /tmp "gh_${GH_VERSION}_linux_${arch}/bin/gh"; \
     mv "/tmp/gh_${GH_VERSION}_linux_${arch}/bin/gh" /usr/local/bin/gh
 
-FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 # gh runs git for repo detection, pr checkout and repo clone.
 RUN apk add --no-cache git ca-certificates
 COPY --from=gh /usr/local/bin/gh /usr/local/bin/gh
